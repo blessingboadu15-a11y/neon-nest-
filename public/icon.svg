@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#080B1A"/>
+  <defs>
+    <linearGradient id="nn-purple" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="nn-cyan" x1="112" y1="20" x2="20" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64,18 104,41 104,87 64,110 24,87 24,41" stroke="url(#nn-purple)" stroke-width="10" stroke-linejoin="round" fill="none"/>
+  <polygon points="64,31 92,47 92,81 64,97 36,81 36,47" stroke="url(#nn-cyan)" stroke-width="7" stroke-linejoin="round" fill="none"/>
+  <rect x="54" y="54" width="20" height="20" rx="5" transform="rotate(45 64 64)" fill="#F8FAFC"/>
+</svg>

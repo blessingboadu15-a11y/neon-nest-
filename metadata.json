@@ -1,0 +1,6 @@
+{
+  "name": "Neon Nest",
+  "description": "An interactive, gamified technology-learning app for coding, cybersecurity, computer science, challenges, Code Battle, and progress tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

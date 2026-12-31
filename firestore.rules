@@ -1,0 +1,316 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateString(s) {
+      return s is string && s.size() == 10 && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isBoundedStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidGuide(g) {
+      return g in ['nova', 'cipher', 'pixel'];
+    }
+
+    function isValidLanguage(l) {
+      return l in ['javascript', 'python', 'cpp', 'html'];
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'userId', 'email', 'displayName', 'guideCharacter', 'learningFocus',
+          'dailyGoalMinutes', 'xp', 'weeklyXp', 'monthlyXp', 'level', 'streak',
+          'lastActiveDate', 'completedLessons', 'completedChallenges',
+          'earnedBadges', 'privacyPublicLeaderboard', 'notificationsEnabled',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'email', 'displayName', 'guideCharacter', 'learningFocus',
+          'dailyGoalMinutes', 'xp', 'weeklyXp', 'monthlyXp', 'level', 'streak',
+          'lastActiveDate', 'completedLessons', 'completedChallenges',
+          'earnedBadges', 'privacyPublicLeaderboard', 'notificationsEnabled',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && isValidGuide(data.guideCharacter)
+        && data.learningFocus in ['all', 'coding', 'cybersecurity', 'computer-science']
+        && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 180
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 200000
+        && data.monthlyXp is int && data.monthlyXp >= 0 && data.monthlyXp <= 500000
+        && data.level is int && data.level >= 1 && data.level <= 200
+        && data.streak is int && data.streak >= 0 && data.streak <= 3650
+        && isValidDateString(data.lastActiveDate)
+        && isBoundedStringArray(data.completedLessons, 150)
+        && isBoundedStringArray(data.completedChallenges, 150)
+        && isBoundedStringArray(data.earnedBadges, 50)
+        && data.privacyPublicLeaderboard is bool
+        && data.notificationsEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'avatarGuide', 'xp', 'weeklyXp', 'monthlyXp',
+          'level', 'streak', 'badgesCount', 'completedLessonsCount', 'isPublic', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'avatarGuide', 'xp', 'weeklyXp', 'monthlyXp',
+          'level', 'streak', 'badgesCount', 'completedLessonsCount', 'isPublic', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && isValidGuide(data.avatarGuide)
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 200000
+        && data.monthlyXp is int && data.monthlyXp >= 0 && data.monthlyXp <= 500000
+        && data.level is int && data.level >= 1 && data.level <= 200
+        && data.streak is int && data.streak >= 0 && data.streak <= 3650
+        && data.badgesCount is int && data.badgesCount >= 0 && data.badgesCount <= 50
+        && data.completedLessonsCount is int && data.completedLessonsCount >= 0 && data.completedLessonsCount <= 150
+        && data.isPublic is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssessmentAttempt(data) {
+      return data.keys().hasAll([
+          'userId', 'itemId', 'title', 'subject', 'kind', 'score', 'maxScore',
+          'percentage', 'xpAwarded', 'feedback', 'reviewItems', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'itemId', 'title', 'subject', 'kind', 'score', 'maxScore',
+          'percentage', 'xpAwarded', 'feedback', 'reviewItems', 'createdAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.itemId is string && isValidId(data.itemId) && data.itemId.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.subject in ['coding', 'cybersecurity', 'computer-science', 'logic']
+        && data.kind in ['quiz', 'challenge', 'battle', 'lab']
+        && data.score is int && data.score >= 0 && data.score <= 1000
+        && data.maxScore is int && data.maxScore >= 1 && data.maxScore <= 1000
+        && data.score <= data.maxScore
+        && data.percentage is int && data.percentage >= 0 && data.percentage <= 100
+        && data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 5000
+        && data.feedback is string && data.feedback.size() <= 400
+        && data.reviewItems is list && data.reviewItems.size() <= 15
+        && (data.reviewItems.size() == 0 || data.reviewItems[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBattleRecord(data) {
+      return data.keys().hasAll([
+          'userId', 'battleSlug', 'title', 'difficulty', 'language',
+          'passedTests', 'totalTests', 'durationSeconds', 'pointsAwarded', 'outcome', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'battleSlug', 'title', 'difficulty', 'language',
+          'passedTests', 'totalTests', 'durationSeconds', 'pointsAwarded', 'outcome', 'createdAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.battleSlug is string && isValidId(data.battleSlug) && data.battleSlug.size() <= 80
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.difficulty in ['Beginner', 'Intermediate', 'Advanced']
+        && isValidLanguage(data.language)
+        && data.passedTests is int && data.passedTests >= 0 && data.passedTests <= 100
+        && data.totalTests is int && data.totalTests >= 1 && data.totalTests <= 100
+        && data.passedTests <= data.totalTests
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.pointsAwarded is int && data.pointsAwarded >= 0 && data.pointsAwarded <= 5000
+        && data.outcome in ['victory', 'completed', 'attempted']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBattleStanding(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'battleSlug', 'battleTitle', 'difficulty',
+          'language', 'passedTests', 'totalTests', 'durationSeconds',
+          'pointsAwarded', 'isPublic', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'battleSlug', 'battleTitle', 'difficulty',
+          'language', 'passedTests', 'totalTests', 'durationSeconds',
+          'pointsAwarded', 'isPublic', 'createdAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && data.battleSlug is string && isValidId(data.battleSlug) && data.battleSlug.size() <= 80
+        && data.battleTitle is string && data.battleTitle.size() >= 1 && data.battleTitle.size() <= 120
+        && data.difficulty in ['Beginner', 'Intermediate', 'Advanced']
+        && isValidLanguage(data.language)
+        && data.passedTests is int && data.passedTests >= 0 && data.passedTests <= 100
+        && data.totalTests is int && data.totalTests >= 1 && data.totalTests <= 100
+        && data.passedTests <= data.totalTests
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.pointsAwarded is int && data.pointsAwarded >= 0 && data.pointsAwarded <= 5000
+        && data.isPublic is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLabDraft(data) {
+      return data.keys().hasAll(['userId', 'exerciseId', 'language', 'code', 'completed', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'exerciseId', 'language', 'code', 'completed', 'updatedAt'])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.exerciseId is string && isValidId(data.exerciseId) && data.exerciseId.size() <= 80
+        && isValidLanguage(data.language)
+        && data.code is string && data.code.size() <= 12000
+        && data.completed is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private User Profile (PII isolated to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidUserProfile(incoming())
+        && isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update Preferences & Profile
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'guideCharacter', 'learningFocus', 'dailyGoalMinutes',
+            'privacyPublicLeaderboard', 'notificationsEnabled', 'updatedAt'
+          ]) ||
+          // Action: Record Learning Progress & Gamification
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'xp', 'weeklyXp', 'monthlyXp', 'level', 'streak', 'lastActiveDate',
+            'completedLessons', 'completedChallenges', 'earnedBadges', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      // 1a. Assessment & Test Score History (immutable records)
+      match /assessments/{assessmentId} {
+        allow get: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(assessmentId)
+          && isOwner(userId)
+          && isValidAssessmentAttempt(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+      }
+
+      // 1b. Code Battle History (immutable records)
+      match /battles/{battleId} {
+        allow get: if isValidId(userId) && isValidId(battleId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(battleId)
+          && isOwner(userId)
+          && isValidBattleRecord(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(battleId) && isOwner(userId);
+      }
+
+      // 1c. Coding Lab Saved Drafts
+      match /labDrafts/{draftId} {
+        allow get: if isValidId(userId) && isValidId(draftId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(draftId)
+          && isOwner(userId)
+          && isValidLabDraft(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidLabDraft(incoming())
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(draftId)
+          && isOwner(userId)
+          && incoming().userId == existing().userId
+          && incoming().exerciseId == existing().exerciseId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['language', 'code', 'completed', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(draftId) && isOwner(userId);
+      }
+    }
+
+    // 2. Public Non-PII Leaderboard Projection
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && (existing().isPublic == true || isOwner(userId));
+      allow list: if existing().isPublic == true;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidLeaderboardEntry(incoming())
+        && isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarGuide', 'xp', 'weeklyXp', 'monthlyXp',
+          'level', 'streak', 'badgesCount', 'completedLessonsCount', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+    }
+
+    // 3. Public Non-PII Code Battle Standings
+    match /battleSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (existing().isPublic == true || isOwner(existing().userId));
+      allow list: if existing().isPublic == true;
+      allow create: if isVerified()
+        && isValidId(submissionId)
+        && isValidBattleStanding(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(submissionId) && isOwner(existing().userId);
+    }
+  }
+}

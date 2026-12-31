@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-nn-bg: #080B1A;
+  --color-nn-surface: #10162B;
+  --color-nn-card: #151C35;
+  --color-nn-purple: #8B5CF6;
+  --color-nn-violet: #A855F7;
+  --color-nn-cyan: #22D3EE;
+  --color-nn-pink: #EC4899;
+  --color-nn-lavender: #C4B5FD;
+  --color-nn-text: #F8FAFC;
+  --color-nn-muted: #AAB4CC;
+  --color-nn-success: #34D399;
+}
+
+@layer base {
+  html {
+    background-color: #080B1A;
+    color: #F8FAFC;
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #080B1A;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 92% 18%, rgba(34, 211, 238, 0.11), transparent 55%),
+      radial-gradient(ellipse 45% 40% at 8% 85%, rgba(236, 72, 153, 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area helpers for installed PWA on iOS / Android */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080B1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(170, 180, 204, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.55);
+}
+
+/* Float & Aura motion */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+/* Aesthetic Chromatic Glitch Typography */
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glitch-text::before {
+  color: #22D3EE;
+  text-shadow: -2px 0 rgba(34, 211, 238, 0.8);
+}
+
+.glitch-text::after {
+  color: #EC4899;
+  text-shadow: 2px 0 rgba(236, 72, 153, 0.8);
+}
+
+@keyframes glitchSliceTop {
+  0%, 88%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  90% {
+    opacity: 0.78;
+    transform: translate(-3px, -1px);
+    clip-path: inset(12% 0 58% 0);
+  }
+  92% {
+    opacity: 0.6;
+    transform: translate(3px, 1px);
+    clip-path: inset(48% 0 26% 0);
+  }
+  94% {
+    opacity: 0.82;
+    transform: translate(-2px, 0);
+    clip-path: inset(6% 0 72% 0);
+  }
+  96% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes glitchSliceBottom {
+  0%, 87%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+  89% {
+    opacity: 0.75;
+    transform: translate(3px, 1px);
+    clip-path: inset(62% 0 10% 0);
+  }
+  91.5% {
+    opacity: 0.55;
+    transform: translate(-3px, -1px);
+    clip-path: inset(28% 0 46% 0);
+  }
+  94.5% {
+    opacity: 0.8;
+    transform: translate(2px, 0);
+    clip-path: inset(72% 0 4% 0);
+  }
+  96% {
+    opacity: 0;
+    transform: translate(0, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+.glitch-active::before {
+  animation: glitchSliceTop 4.8s infinite linear;
+}
+
+.glitch-active::after {
+  animation: glitchSliceBottom 4.8s infinite linear;
+}
+
+.glitch-hover:hover::before {
+  animation: glitchSliceTop 0.7s infinite linear;
+}
+
+.glitch-hover:hover::after {
+  animation: glitchSliceBottom 0.7s infinite linear;
+}
+
+/* Instant burst glitch when triggered interactively */
+.glitch-burst::before {
+  animation: glitchBurstA 0.42s linear 1 forwards;
+}
+
+.glitch-burst::after {
+  animation: glitchBurstB 0.42s linear 1 forwards;
+}
+
+@keyframes glitchBurstA {
+  0% { opacity: 0.9; transform: translate(-5px, -2px); clip-path: inset(8% 0 60% 0); }
+  35% { opacity: 0.85; transform: translate(5px, 1px); clip-path: inset(40% 0 30% 0); }
+  70% { opacity: 0.9; transform: translate(-3px, 2px); clip-path: inset(68% 0 12% 0); }
+  100% { opacity: 0; transform: translate(0, 0); clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes glitchBurstB {
+  0% { opacity: 0.85; transform: translate(5px, 2px); clip-path: inset(56% 0 12% 0); }
+  35% { opacity: 0.9; transform: translate(-5px, -1px); clip-path: inset(18% 0 54% 0); }
+  70% { opacity: 0.8; transform: translate(3px, -2px); clip-path: inset(75% 0 6% 0); }
+  100% { opacity: 0; transform: translate(0, 0); clip-path: inset(100% 0 0 0); }
+}
+
+/* Subtle CRT scanline overlay (pure pointer-events-none CSS texture) */
+.cyber-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(8, 11, 26, 0.22) 3px,
+    rgba(8, 11, 26, 0.22) 4px
+  );
+}
+
+/* Vapor mist rise animation around Vex portrait */
+@keyframes vaporRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  45% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.18);
+  }
+}
+
+.vapor-wisp {
+  animation: vaporRise 5.5s ease-out infinite;
+}
+
+.vapor-wisp-delayed {
+  animation: vaporRise 6.8s ease-out 2.1s infinite;
+}
+
+/* Holographic aura frame pulse */
+@keyframes auraGlow {
+  0%, 100% {
+    box-shadow: 0 0 28px rgba(139, 92, 246, 0.22), 0 0 56px rgba(34, 211, 238, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 38px rgba(34, 211, 238, 0.26), 0 0 68px rgba(236, 72, 153, 0.14);
+  }
+}
+
+.aura-frame {
+  animation: auraGlow 5.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .glitch-active::before,
+  .glitch-active::after,
+  .glitch-hover:hover::before,
+  .glitch-hover:hover::after,
+  .vapor-wisp,
+  .vapor-wisp-delayed,
+  .aura-frame {
+    animation: none !important;
+  }
+}
