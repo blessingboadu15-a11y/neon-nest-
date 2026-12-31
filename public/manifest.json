@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Neon Nest",
+  "short_name": "Neon Nest",
+  "description": "Interactive cybersecurity, digital safety, and tech learning app for Senior High School students — featuring CyberQuest missions, Cyber Arcade, Signal Zero story, and bonus coding tools.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0B1020",
+  "background_color": "#080B18",
+  "categories": ["education", "games", "utilities"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

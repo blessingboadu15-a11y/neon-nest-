@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1020" />
+    <title>Neon Nest — Offline</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #080b18;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        padding: 32px 28px;
+        border-radius: 24px;
+        background: #0b1020;
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        text-align: center;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      }
+      .icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(34, 211, 238, 0.35);
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 24px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #aab4cc;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 24px;
+        background: linear-gradient(90deg, #8b5cf6, #22d3ee);
+        color: #080b18;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="icon" src="/pwa-192x192.png" alt="Neon Nest icon" />
+      <h1>You&rsquo;re offline right now</h1>
+      <p>
+        Neon Nest couldn&rsquo;t reach the network. Check your connection and try again &mdash; your saved local mission progress and coins remain safe on this device.
+      </p>
+      <button type="button" onclick="window.location.href='/'">Try Again</button>
+    </main>
+  </body>
+</html>
