@@ -59,9 +59,30 @@ export const CONTEXT_COMPANION_TIPS: Record<
   home: {
     speaker: 'vex',
     lines: [
-      'Sector 09 is live. Try Signal Zero for the story, or dive straight into Coding Lab.',
-      'Tip: Switch Atmosphere Aura anytime if you want extra glitch vibe or clean focus.',
-      'Psst — press Ctrl+K (or the Search button) to jump anywhere inside Neon Nest 2.0.',
+      'Sector 09 is live. Start your 10 Cybersecurity Missions, hit Cyber Arcade, or play Signal Zero.',
+      'Remember: practice with pretend passwords only — never type real ones here.',
+      'Psst — press Ctrl+K (or the Search button) to jump anywhere inside Neon Nest.',
+    ],
+  },
+  missions: {
+    speaker: 'cipher',
+    lines: [
+      'Practice with pretend passwords only! Long random passphrases beat clever symbols.',
+      'Clear each mission to unlock the next stop and earn Coins for the Agent Gear Shop.',
+    ],
+  },
+  arcade: {
+    speaker: 'vex',
+    lines: [
+      'Four fast modes — Spot the Threat, Digital Escape, Cyber Riddles, and Quiz Arena.',
+      'Keep answering right in a row to build a Combo Streak for extra bragging rights!',
+    ],
+  },
+  shop: {
+    speaker: 'pixel',
+    lines: [
+      'Spend Coins you earned from Missions and Cyber Arcade to unlock new Agent Gear.',
+      'Everything here unlocks purely through play — no real money needed.',
     ],
   },
   story: {

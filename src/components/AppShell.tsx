@@ -6,11 +6,14 @@ import {
   BookOpen,
   Code2,
   Flame,
+  Gamepad2,
   Home,
   LayoutDashboard,
   LogIn,
   Menu,
   Search,
+  ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Swords,
   Trophy,
@@ -33,23 +36,27 @@ interface NavItem {
   label: string;
   shortLabel: string;
   icon: React.FC<{ className?: string }>;
+  section?: 'core' | 'bonus';
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
-  { id: 'story', label: 'Neon Story', shortLabel: 'Story', icon: Sparkles },
-  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Stats', icon: LayoutDashboard },
-  { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen },
-  { id: 'lab', label: 'Coding Lab', shortLabel: 'Lab', icon: Code2 },
-  { id: 'challenges', label: 'Challenges', shortLabel: 'Quests', icon: Zap },
-  { id: 'battle', label: 'Code Battle', shortLabel: 'Battle', icon: Swords },
-  { id: 'leaderboard', label: 'Leaderboard', shortLabel: 'Ranks', icon: Trophy },
-  { id: 'scores', label: 'Test Scores', shortLabel: 'Scores', icon: BarChart3 },
-  { id: 'progress', label: 'My Progress', shortLabel: 'Progress', icon: Award },
-  { id: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User },
+  { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home, section: 'core' },
+  { id: 'missions', label: 'Missions', shortLabel: 'Missions', icon: ShieldCheck, section: 'core' },
+  { id: 'arcade', label: 'Cyber Arcade', shortLabel: 'Arcade', icon: Gamepad2, section: 'core' },
+  { id: 'story', label: 'Neon Story', shortLabel: 'Story', icon: Sparkles, section: 'core' },
+  { id: 'learn', label: 'Learn', shortLabel: 'Learn', icon: BookOpen, section: 'core' },
+  { id: 'shop', label: 'Gear Shop', shortLabel: 'Shop', icon: ShoppingBag, section: 'core' },
+  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Stats', icon: LayoutDashboard, section: 'core' },
+  { id: 'leaderboard', label: 'Leaderboard', shortLabel: 'Ranks', icon: Trophy, section: 'core' },
+  { id: 'scores', label: 'Test Scores', shortLabel: 'Scores', icon: BarChart3, section: 'core' },
+  { id: 'progress', label: 'My Progress', shortLabel: 'Progress', icon: Award, section: 'core' },
+  { id: 'challenges', label: 'Quick Drills', shortLabel: 'Drills', icon: Zap, section: 'bonus' },
+  { id: 'lab', label: 'Coding Lab', shortLabel: 'Lab', icon: Code2, section: 'bonus' },
+  { id: 'battle', label: 'Code Battle', shortLabel: 'Battle', icon: Swords, section: 'bonus' },
+  { id: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User, section: 'core' },
 ];
 
-const MOBILE_PRIMARY_TABS: AppView[] = ['home', 'story', 'learn', 'lab'];
+const MOBILE_PRIMARY_TABS: AppView[] = ['home', 'missions', 'arcade', 'story'];
 
 export const AppShell: React.FC<{
   activeView: AppView;
@@ -57,8 +64,19 @@ export const AppShell: React.FC<{
   onStartTrack: (subject?: string) => void;
   auraMode: AuraMode;
   onChangeAura: (mode: AuraMode) => void;
+  coins?: number;
+  agentRankName?: string;
   children: React.ReactNode;
-}> = ({ activeView, onNavigate, onStartTrack, auraMode, onChangeAura, children }) => {
+}> = ({
+  activeView,
+  onNavigate,
+  onStartTrack,
+  auraMode,
+  onChangeAura,
+  coins = 20,
+  agentRankName = 'Rookie Agent',
+  children,
+}) => {
   const { firebaseUser, profile, setAuthModalOpen, toasts, dismissToast, pushToast } = useNeonNest();
   const [moreOpen, setMoreOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -130,7 +148,7 @@ export const AppShell: React.FC<{
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((i) => i.section !== 'bonus' && i.id !== 'profile').map((item) => {
             const Icon = item.icon;
             const active = activeView === item.id;
             return (
@@ -145,16 +163,78 @@ export const AppShell: React.FC<{
               >
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-[#22D3EE]' : item.id === 'story' ? 'text-[#EC4899]' : ''
+                    active
+                      ? 'text-[#22D3EE]'
+                      : item.id === 'missions'
+                      ? 'text-[#34D399]'
+                      : item.id === 'arcade'
+                      ? 'text-[#A855F7]'
+                      : item.id === 'story'
+                      ? 'text-[#EC4899]'
+                      : ''
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
               </button>
             );
           })}
+
+          <div className="pt-3 mt-3 border-t border-white/8 space-y-1">
+            <p className="px-3.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#AAB4CC]/70">
+              Bonus Coding
+            </p>
+            {NAV_ITEMS.filter((i) => i.section === 'bonus').map((item) => {
+              const Icon = item.icon;
+              const active = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNav(item.id)}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#8B5CF6]/22 text-[#F8FAFC] border border-[#22D3EE]/40'
+                      : 'text-[#AAB4CC]/85 hover:text-[#F8FAFC] hover:bg-white/6 border border-transparent'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#22D3EE]' : ''}`} />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-2">
+            {(() => {
+              const profileItem = NAV_ITEMS.find((i) => i.id === 'profile')!;
+              const Icon = profileItem.icon;
+              const active = activeView === 'profile';
+              return (
+                <button
+                  onClick={() => handleNav('profile')}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#8B5CF6]/22 text-[#F8FAFC] border border-[#22D3EE]/40'
+                      : 'text-[#AAB4CC] hover:text-[#F8FAFC] hover:bg-white/6 border border-transparent'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#22D3EE]' : ''}`} />
+                  <span className="truncate">{profileItem.label}</span>
+                </button>
+              );
+            })()}
+          </div>
         </nav>
 
         <div className="p-4 border-t border-white/8 space-y-3">
+          {/* Agent Rank & Coins Quick Line */}
+          <button
+            onClick={() => handleNav('shop')}
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#080B1A] border border-white/8 hover:border-[#22D3EE]/35 transition-colors cursor-pointer text-left"
+          >
+            <span className="text-[11px] font-semibold text-[#C4B5FD] truncate">{agentRankName}</span>
+            <span className="text-[11px] font-bold text-[#FBBF24] tabular-nums shrink-0">{coins} coins</span>
+          </button>
+
           {/* Aura Mode Selector */}
           <div className="space-y-1.5">
             <p className="text-[11px] font-semibold text-[#AAB4CC] px-1">Atmosphere Aura</p>

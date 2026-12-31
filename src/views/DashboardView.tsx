@@ -1,12 +1,16 @@
 import React from 'react';
-import { ArrowRight, Award, BookOpen, Flame, LogIn, Swords, Zap } from 'lucide-react';
+import { ArrowRight, Coins, Flame, Gamepad2, LogIn, ShieldCheck, Swords, Zap } from 'lucide-react';
 import { AppView } from '../types/neon';
 import { useNeonNest } from '../context/NeonNestContext';
 import { ALL_LESSONS, CHALLENGES } from '../data/curriculum';
-import { BADGE_DEFINITIONS } from '../data/guides';
+import { CYBER_ARCADE_MODES, CYBER_MISSIONS, getAgentRank } from '../data/missionsData';
+import { CyberGameState } from '../hooks/useCyberArcadeState';
 import { GuideCard } from '../components/GuideCard';
 
-export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = ({ onNavigate }) => {
+export const DashboardView: React.FC<{
+  gameState?: CyberGameState;
+  onNavigate: (view: AppView) => void;
+}> = ({ gameState, onNavigate }) => {
   const { firebaseUser, profile, assessments, battles, setAuthModalOpen } = useNeonNest();
 
   if (!firebaseUser || !profile) {
@@ -45,9 +49,14 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
 
   const nextLesson = ALL_LESSONS.find((l) => !profile.completedLessons.includes(l.id));
   const nextChallenge = CHALLENGES.find((c) => !profile.completedChallenges.includes(c.id));
+  const missionsDone = gameState?.completedMissions.length ?? 0;
+  const arcadeDone = gameState?.completedArcade.length ?? 0;
+  const coins = gameState?.coins ?? 0;
+  const totalXp = profile.xp + (gameState?.localXp ?? 0);
+  const agentRank = getAgentRank(totalXp);
   const xpIntoLevel = profile.xp % 200;
   const levelPct = Math.round((xpIntoLevel / 200) * 100);
-  const overallPct = Math.round((profile.completedLessons.length / Math.max(1, ALL_LESSONS.length)) * 100);
+  const missionPct = Math.round((missionsDone / Math.max(1, CYBER_MISSIONS.length)) * 100);
 
   return (
     <div className="space-y-8">
@@ -55,14 +64,14 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
         <div>
           <h1 className="font-display text-3xl font-bold">Welcome back, {profile.displayName}</h1>
           <p className="text-sm text-[#AAB4CC] mt-1 tabular-nums">
-            Level {profile.level} · {profile.xp} total XP · {profile.dailyGoalMinutes} min daily goal
+            {agentRank.current.name} · Level {profile.level} · {totalXp} total XP
           </p>
         </div>
         <button
-          onClick={() => onNavigate('learn')}
+          onClick={() => onNavigate('missions')}
           className="h-11 px-5 rounded-xl bg-[#8B5CF6] hover:bg-[#A855F7] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
         >
-          <span>Continue Learning</span>
+          <span>Continue Missions</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -93,13 +102,24 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
 
         <div className="rounded-2xl bg-[#151C35] border border-white/8 p-5 space-y-2">
           <div className="flex items-center gap-2 text-xs text-[#AAB4CC]">
-            <BookOpen className="w-4 h-4 text-[#22D3EE]" />
-            <span>Lessons Completed</span>
+            <ShieldCheck className="w-4 h-4 text-[#34D399]" />
+            <span>Missions Cleared</span>
           </div>
           <p className="font-display text-2xl font-bold tabular-nums">
-            {profile.completedLessons.length}/{ALL_LESSONS.length}
+            {missionsDone}/{CYBER_MISSIONS.length}
           </p>
-          <p className="text-xs text-[#AAB4CC] tabular-nums">{overallPct}% curriculum complete</p>
+          <p className="text-xs text-[#AAB4CC] tabular-nums">{missionPct}% of CyberQuest</p>
+        </div>
+
+        <div className="rounded-2xl bg-[#151C35] border border-white/8 p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs text-[#AAB4CC]">
+            <Coins className="w-4 h-4 text-[#FBBF24]" />
+            <span>Agent Coins</span>
+          </div>
+          <p className="font-display text-2xl font-bold tabular-nums">{coins}</p>
+          <p className="text-xs text-[#AAB4CC] tabular-nums">
+            {arcadeDone}/{CYBER_ARCADE_MODES.length} arcade modes
+          </p>
         </div>
 
         <div className="rounded-2xl bg-[#151C35] border border-white/8 p-5 space-y-2">
@@ -108,17 +128,6 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
             <span>Learning Streak</span>
           </div>
           <p className="font-display text-2xl font-bold tabular-nums">{profile.streak} days</p>
-          <p className="text-xs text-[#AAB4CC]">Keep completing one task daily</p>
-        </div>
-
-        <div className="rounded-2xl bg-[#151C35] border border-white/8 p-5 space-y-2">
-          <div className="flex items-center gap-2 text-xs text-[#AAB4CC]">
-            <Award className="w-4 h-4 text-[#34D399]" />
-            <span>Earned Badges</span>
-          </div>
-          <p className="font-display text-2xl font-bold tabular-nums">
-            {profile.earnedBadges.length}/{BADGE_DEFINITIONS.length}
-          </p>
           <p className="text-xs text-[#AAB4CC] tabular-nums">{battles.length} battle records</p>
         </div>
       </div>
@@ -128,6 +137,20 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
         <section className="rounded-2xl bg-[#151C35] border border-white/8 p-6 space-y-4">
           <h2 className="font-display text-lg font-bold">Recommended Next</h2>
           <div className="space-y-3">
+            <button
+              onClick={() => onNavigate('arcade')}
+              className="w-full rounded-2xl bg-[#10162B] hover:bg-[#1a2240] border border-white/6 p-4 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+            >
+              <div className="min-w-0 flex items-center gap-3">
+                <Gamepad2 className="w-4 h-4 text-[#A855F7] shrink-0" />
+                <div>
+                  <p className="text-xs text-[#A855F7]">Cyber Arcade</p>
+                  <p className="text-sm font-bold text-[#F8FAFC]">Spot the Threat, Escape &amp; Cyber Riddles</p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#AAB4CC] shrink-0" />
+            </button>
+
             {nextLesson ? (
               <button
                 onClick={() => onNavigate('learn')}
@@ -149,7 +172,7 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
                 className="w-full rounded-2xl bg-[#10162B] hover:bg-[#1a2240] border border-white/6 p-4 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
               >
                 <div className="min-w-0">
-                  <p className="text-xs text-[#EC4899]">{nextChallenge.cadence} Challenge · +{nextChallenge.xp} XP</p>
+                  <p className="text-xs text-[#EC4899]">{nextChallenge.cadence} Drill · +{nextChallenge.xp} XP</p>
                   <p className="text-sm font-bold text-[#F8FAFC] mt-0.5 truncate">{nextChallenge.title}</p>
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#AAB4CC] shrink-0" />
@@ -163,8 +186,8 @@ export const DashboardView: React.FC<{ onNavigate: (view: AppView) => void }> = 
               <div className="min-w-0 flex items-center gap-3">
                 <Swords className="w-4 h-4 text-[#C4B5FD] shrink-0" />
                 <div>
-                  <p className="text-xs text-[#C4B5FD]">Code Battle Arena</p>
-                  <p className="text-sm font-bold text-[#F8FAFC]">Test your speed on automated challenges</p>
+                  <p className="text-xs text-[#C4B5FD]">Bonus · Code Battle Arena</p>
+                  <p className="text-sm font-bold text-[#F8FAFC]">Optional coding speed challenges</p>
                 </div>
               </div>
               <ArrowRight className="w-4 h-4 text-[#AAB4CC] shrink-0" />

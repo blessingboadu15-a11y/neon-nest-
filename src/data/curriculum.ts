@@ -1,6 +1,6 @@
 import { BattleArena, ChallengeItem, LabExercise, LearningPath } from '../types/neon';
 
-export const LEARNING_PATHS: LearningPath[] = [
+const RAW_LEARNING_PATHS: LearningPath[] = [
   {
     id: 'python-core',
     title: 'Python & Programming Foundations',
@@ -486,6 +486,12 @@ export const LEARNING_PATHS: LearningPath[] = [
     ],
   },
 ];
+
+const PATH_ORDER = ['cybersecurity-essentials', 'cs-fundamentals', 'python-core', 'web-js-cpp'];
+
+export const LEARNING_PATHS: LearningPath[] = [...RAW_LEARNING_PATHS].sort(
+  (a, b) => PATH_ORDER.indexOf(a.id) - PATH_ORDER.indexOf(b.id)
+);
 
 export const LAB_EXERCISES: LabExercise[] = [
   {

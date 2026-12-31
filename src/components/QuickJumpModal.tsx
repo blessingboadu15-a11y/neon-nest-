@@ -31,13 +31,16 @@ export const QuickJumpModal: React.FC<{
       onClose();
     };
     const core: QuickJumpItem[] = [
-      { id: 'v-home', title: 'Home', subtitle: 'Neon Nest 2.0 overview & hero', category: 'App', action: go('home') },
+      { id: 'v-home', title: 'Home', subtitle: 'Neon Nest cybersecurity hub & hero', category: 'App', action: go('home') },
+      { id: 'v-missions', title: 'Cybersecurity Missions', subtitle: '10 interactive SHS safety missions (CyberQuest)', category: 'Cyber', action: go('missions') },
+      { id: 'v-arcade', title: 'Cyber Arcade', subtitle: 'Spot the Threat, Escape, Riddles & Quiz Arena', category: 'Cyber', action: go('arcade') },
+      { id: 'v-shop', title: 'Agent Gear Shop', subtitle: 'Spend Coins on agent gear & outfits', category: 'Rewards', action: go('shop') },
       { id: 'v-story', title: 'Neon Story: Signal Zero', subtitle: 'Branching cyberpunk story with Vex', category: 'Story', action: go('story') },
-      { id: 'v-dash', title: 'Dashboard', subtitle: 'Personal XP, streaks & activity', category: 'App', action: go('dashboard') },
-      { id: 'v-learn', title: 'Learning Centre', subtitle: 'Python, JS, C++, Cybersecurity & CS', category: 'Learn', action: go('learn') },
-      { id: 'v-lab', title: 'Coding Lab', subtitle: 'Sandboxed JS runner & HTML live preview', category: 'Practice', action: go('lab') },
-      { id: 'v-chal', title: 'Challenges', subtitle: 'Daily & weekly sprints with combos', category: 'Practice', action: go('challenges') },
-      { id: 'v-battle', title: 'Code Battle', subtitle: 'Standard, Speed Blitz & Hardcore modes', category: 'Compete', action: go('battle') },
+      { id: 'v-learn', title: 'Learning Centre', subtitle: 'Cybersecurity first, plus CS, Python & Web', category: 'Learn', action: go('learn') },
+      { id: 'v-dash', title: 'Dashboard', subtitle: 'Personal XP, Agent Rank, streaks & activity', category: 'App', action: go('dashboard') },
+      { id: 'v-chal', title: 'Quick Drills', subtitle: 'Daily & weekly sprints with combos', category: 'Practice', action: go('challenges') },
+      { id: 'v-lab', title: 'Coding Lab (Bonus)', subtitle: 'Sandboxed JS runner & HTML live preview', category: 'Bonus', action: go('lab') },
+      { id: 'v-battle', title: 'Code Battle (Bonus)', subtitle: 'Standard, Speed Blitz & Hardcore modes', category: 'Bonus', action: go('battle') },
       { id: 'v-rank', title: 'Leaderboard', subtitle: 'Live real-player rankings', category: 'Compete', action: go('leaderboard') },
       { id: 'v-scores', title: 'Test Scores', subtitle: 'Charts & full answer reviews', category: 'Progress', action: go('scores') },
       { id: 'v-prog', title: 'My Progress & Badges', subtitle: 'Shareable achievements & mastery', category: 'Progress', action: go('progress') },

@@ -1,5 +1,8 @@
 export type AppView =
   | 'home'
+  | 'missions'
+  | 'arcade'
+  | 'shop'
   | 'story'
   | 'dashboard'
   | 'learn'

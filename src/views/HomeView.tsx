@@ -3,98 +3,138 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Brain,
   Code2,
+  Coins,
   Cpu,
   Flame,
+  Gamepad2,
   Shield,
+  ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Swords,
   Wrench,
-  Zap,
 } from 'lucide-react';
 import { AppView, AuraMode, GuideId } from '../types/neon';
 import { useNeonNest } from '../context/NeonNestContext';
 import { GUIDE_CHARACTERS } from '../data/guides';
 import { CYBER_CITY_HERO, CYBER_GIRL_MASK } from '../data/cyberStory';
 import { ALL_LESSONS, CHALLENGES } from '../data/curriculum';
+import { CYBER_ARCADE_MODES, CYBER_MISSIONS, getAgentRank } from '../data/missionsData';
+import { CyberGameState } from '../hooks/useCyberArcadeState';
 import { GuideAvatar } from '../components/GuideCard';
 import { GlitchText } from '../components/CyberAtmosphere';
 
 interface HomeViewProps {
   auraMode: AuraMode;
+  gameState: CyberGameState;
   onNavigate: (view: AppView) => void;
   onStartTrack: (subject?: string) => void;
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStartTrack }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  auraMode,
+  gameState,
+  onNavigate,
+  onStartTrack,
+}) => {
   const { firebaseUser, profile, setAuthModalOpen } = useNeonNest();
   const [heroError, setHeroError] = useState(false);
   const [vexError, setVexError] = useState(false);
   const [burst, setBurst] = useState(false);
 
   const isSignedIn = Boolean(firebaseUser && profile);
-  const completedCount = profile?.completedLessons.length ?? 2;
+  const missionsDone = gameState.completedMissions.length;
+  const totalMissions = CYBER_MISSIONS.length;
+  const arcadeDone = gameState.completedArcade.length;
+  const totalArcade = CYBER_ARCADE_MODES.length;
+  const totalXp = (profile?.xp ?? 0) + gameState.localXp;
+  const agentRank = getAgentRank(totalXp);
+  const missionPct = Math.round((missionsDone / Math.max(1, totalMissions)) * 100);
+  const completedCount = profile?.completedLessons.length ?? 0;
   const totalLessons = ALL_LESSONS.length;
-  const progressPct = Math.round((completedCount / Math.max(1, totalLessons)) * 100);
-  const streakVal = profile?.streak ?? 4;
-  const xpVal = profile?.xp ?? 185;
-  const levelVal = profile?.level ?? 1;
+  const streakVal = profile?.streak ?? 1;
 
-  const areas = [
+  const coreAreas = [
     {
-      title: 'Programming & Coding',
-      desc: 'Python, C++, HTML, CSS, JavaScript, loops, functions, and data structures.',
-      icon: Code2,
-      accent: '#22D3EE',
-      meta: '2 paths · 5 lessons',
-      action: () => onStartTrack('coding'),
+      title: 'Cybersecurity Missions',
+      desc: '10 hands-on CyberQuest missions from Password Meadow to Cyber Champion Spire.',
+      icon: ShieldCheck,
+      accent: '#34D399',
+      meta: `${missionsDone}/${totalMissions} cleared`,
+      action: () => onNavigate('missions'),
     },
     {
-      title: 'Cybersecurity',
-      desc: 'Password strength, phishing detection, safe browsing, and ethical defense.',
+      title: 'Cyber Arcade',
+      desc: 'Spot the Threat, Digital Escape, Cyber Riddles, and Quiz Arena with combo streaks.',
+      icon: Gamepad2,
+      accent: '#A855F7',
+      meta: `${arcadeDone}/${totalArcade} modes`,
+      action: () => onNavigate('arcade'),
+    },
+    {
+      title: 'Digital Defense Lessons',
+      desc: 'Password security, phishing detection, safe browsing, and ethical cyber habits.',
       icon: Shield,
       accent: '#EC4899',
-      meta: '1 path · 2 lessons',
+      meta: 'Cybersecurity first',
       action: () => onStartTrack('cybersecurity'),
     },
     {
-      title: 'Computer Science',
-      desc: 'Hardware, operating systems, binary logic, algorithms, and databases.',
+      title: 'Signal Zero Story',
+      desc: 'Branching rain-lit cyberpunk story featuring Vex with multiple endings and XP.',
+      icon: Sparkles,
+      accent: '#22D3EE',
+      meta: 'Interactive fiction',
+      action: () => onNavigate('story'),
+    },
+    {
+      title: 'Agent Gear Shop',
+      desc: 'Spend Coins earned from missions and arcade drills to unlock outfits and gear.',
+      icon: ShoppingBag,
+      accent: '#FBBF24',
+      meta: `${gameState.coins} coins`,
+      action: () => onNavigate('shop'),
+    },
+    {
+      title: 'Computer Science & Logic',
+      desc: 'How devices, networks, binary data, and security systems work under the hood.',
       icon: Cpu,
-      accent: '#A855F7',
+      accent: '#C4B5FD',
       meta: '1 path · 2 lessons',
       action: () => onStartTrack('computer-science'),
     },
+  ];
+
+  const bonusTools = [
     {
-      title: 'Logical Thinking',
-      desc: 'Break complex problems down with step-by-step puzzles and pattern sprints.',
-      icon: Brain,
-      accent: '#34D399',
-      meta: 'Daily sprints',
-      action: () => onNavigate('challenges'),
+      title: 'Coding Lab',
+      desc: 'Optional sandboxed JavaScript, HTML/CSS preview, and guided Python/C++ checks.',
+      icon: Wrench,
+      accent: '#22D3EE',
+      action: () => onNavigate('lab'),
     },
     {
       title: 'Code Battle',
-      desc: 'Test functions against real automated checks and compare your results.',
+      desc: 'Optional timed coding arenas for students who also enjoy programming puzzles.',
       icon: Swords,
-      accent: '#22D3EE',
-      meta: '4 live arenas',
+      accent: '#8B5CF6',
       action: () => onNavigate('battle'),
     },
     {
-      title: 'Practical Digital Lab',
-      desc: 'Hands-on code editor with live JS execution and HTML/CSS preview.',
-      icon: Wrench,
-      accent: '#C4B5FD',
-      meta: '5 exercises',
-      action: () => onNavigate('lab'),
+      title: 'Quick Drills',
+      desc: 'Short logic and phishing sprints to keep your daily streak alive.',
+      icon: Brain,
+      accent: '#34D399',
+      action: () => onNavigate('challenges'),
     },
   ];
 
-  const featuredChallenges = CHALLENGES.slice(0, 3);
-  const guidesList: GuideId[] = ['nova', 'cipher', 'pixel'];
+  const featuredChallenges = [...CHALLENGES].sort((a, b) =>
+    a.subject === 'cybersecurity' ? -1 : b.subject === 'cybersecurity' ? 1 : 0
+  ).slice(0, 3);
+  const guidesList: GuideId[] = ['cipher', 'nova', 'pixel'];
 
   return (
     <div className="space-y-10 sm:space-y-12">
@@ -127,7 +167,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
         <div className="relative z-10 p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
             <p className="text-xs sm:text-sm font-semibold text-[#22D3EE] tracking-wide">
-              Neon Nest 2.0 · Sector 09 Edition
+              Neon Nest × CyberQuest × Cyber Arcade
             </p>
 
             <h1
@@ -138,32 +178,36 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
               className="font-display text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight text-[#F8FAFC] cursor-default"
             >
               <GlitchText
-                text="Enter the Future of Learning."
+                text="Become a Cyber Defender."
                 active={auraMode !== 'clean'}
                 burst={burst}
               />
             </h1>
 
             <p className="text-sm sm:text-base text-[#AAB4CC] leading-relaxed max-w-xl">
-              Step into a rain-lit digital universe. Follow Vex through our interactive cyberpunk story, master coding &amp; cybersecurity, compete in Code Battle, and level up with real saved progress.
+              Built for Senior High School students. Clear 10 hands-on cybersecurity missions, play Cyber Arcade drills, unlock agent gear, and explore Vex&apos;s interactive story — with optional coding tools whenever you want extra practice.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
-                onClick={() => onNavigate('story')}
+                onClick={() => onNavigate('missions')}
                 className="h-12 px-6 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-95 text-white font-semibold text-sm inline-flex items-center gap-2 transition-opacity cursor-pointer whitespace-nowrap shadow-[0_0_24px_rgba(236,72,153,0.28)]"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>Enter the Story</span>
+                <ShieldCheck className="w-4 h-4" />
+                <span>Start Missions</span>
               </button>
               <button
-                onClick={() => onNavigate('learn')}
+                onClick={() => onNavigate('arcade')}
                 className="h-12 px-6 rounded-xl bg-[#10162B]/90 hover:bg-[#1a2444] text-[#F8FAFC] border border-[#22D3EE]/35 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Start Learning</span>
-                <ArrowRight className="w-4 h-4 text-[#22D3EE]" />
+                <Gamepad2 className="w-4 h-4 text-[#22D3EE]" />
+                <span>Open Cyber Arcade</span>
               </button>
             </div>
+
+            <p className="text-xs text-[#AAB4CC]/85">
+              Safety reminder: Practice with pretend passwords only — never enter real passwords.
+            </p>
           </div>
 
           {/* Right Atmospheric Portrait Spotlight: Vex (Masked Cyber Courier) */}
@@ -243,17 +287,17 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
         </div>
       </section>
 
-      {/* Featured Learning Areas */}
+      {/* Core Cybersecurity Hubs */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">Explore Learning Areas</h2>
+          <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">Cybersecurity Hubs</h2>
           <p className="text-sm text-[#AAB4CC] mt-1">
-            Hands-on paths designed to build real confidence step by step.
+            Missions, arcade games, interactive story, and digital defense lessons built for everyday safety.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {areas.map((area) => {
+          {coreAreas.map((area) => {
             const Icon = area.icon;
             return (
               <button
@@ -269,7 +313,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
                     >
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="text-xs text-[#AAB4CC]">{area.meta}</span>
+                    <span className="text-xs text-[#AAB4CC] tabular-nums">{area.meta}</span>
                   </div>
                   <div>
                     <h3 className="font-display text-lg font-bold text-[#F8FAFC] group-hover:text-[#22D3EE] transition-colors">
@@ -289,78 +333,114 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
         </div>
       </section>
 
-      {/* Quick Dashboard Preview */}
+      {/* Smaller Bonus Coding Section */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Code2 className="w-4 h-4 text-[#AAB4CC]" />
+          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Bonus Coding &amp; Drills</h2>
+          <span className="text-xs text-[#AAB4CC]">· Optional practice tools</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {bonusTools.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.title}
+                onClick={tool.action}
+                className="group rounded-2xl bg-[#10162B]/85 border border-white/8 hover:border-[#22D3EE]/35 p-4 text-left flex items-start gap-3 transition-colors cursor-pointer"
+              >
+                <div
+                  className="w-9 h-9 rounded-xl bg-[#151C35] border border-white/10 flex items-center justify-center shrink-0"
+                  style={{ color: tool.accent }}
+                >
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-bold text-[#F8FAFC] group-hover:text-[#22D3EE] transition-colors">
+                    {tool.title}
+                  </h3>
+                  <p className="text-xs text-[#AAB4CC] mt-0.5 leading-relaxed">{tool.desc}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Agent Progress Snapshot */}
       <section className="rounded-3xl bg-[#10162B]/90 backdrop-blur-sm border border-[#8B5CF6]/20 p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">
-              {isSignedIn ? `Welcome back, ${profile!.displayName}` : 'Your Learning Snapshot'}
+              {isSignedIn ? `Welcome back, ${profile!.displayName}` : 'Your Agent Snapshot'}
             </h2>
             <p className="text-xs sm:text-sm text-[#AAB4CC] mt-1">
               {isSignedIn
-                ? 'Live progress synced to your Neon Nest account.'
-                : 'Sample preview data — sign in to save your real progress, XP, and streaks.'}
+                ? 'Account XP synced with your local mission coins and unlocks.'
+                : 'Missions and coins save automatically on this device — sign in to sync leaderboards.'}
             </p>
           </div>
           <button
             onClick={() => (isSignedIn ? onNavigate('dashboard') : setAuthModalOpen(true))}
             className="h-10 px-4 rounded-xl bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/35 text-[#C4B5FD] border border-[#8B5CF6]/35 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
-            {isSignedIn ? 'Full Dashboard' : 'Sign In to Save'}
+            {isSignedIn ? 'Full Dashboard' : 'Sign In to Sync'}
           </button>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl bg-[#151C35]/90 border border-white/8 p-4 space-y-1">
             <p className="text-xs text-[#AAB4CC] flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-[#22D3EE]" />
-              <span>Lessons Done</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#34D399]" />
+              <span>Missions Cleared</span>
             </p>
             <p className="font-display text-2xl font-bold tabular-nums">
-              {completedCount}/{totalLessons}
+              {missionsDone}/{totalMissions}
             </p>
-            <p className="text-xs text-[#AAB4CC] tabular-nums">{progressPct}% complete</p>
+            <p className="text-xs text-[#AAB4CC] tabular-nums">{missionPct}% complete</p>
           </div>
 
           <div className="rounded-2xl bg-[#151C35]/90 border border-white/8 p-4 space-y-1">
             <p className="text-xs text-[#AAB4CC] flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-[#A855F7]" />
-              <span>Total XP</span>
+              <Award className="w-3.5 h-3.5 text-[#22D3EE]" />
+              <span>Agent Rank</span>
             </p>
-            <p className="font-display text-2xl font-bold tabular-nums">{xpVal}</p>
-            <p className="text-xs text-[#AAB4CC] tabular-nums">Level {levelVal}</p>
+            <p className="font-display text-lg sm:text-xl font-bold truncate">{agentRank.current.name}</p>
+            <p className="text-xs text-[#AAB4CC] tabular-nums">{totalXp} total XP</p>
+          </div>
+
+          <div className="rounded-2xl bg-[#151C35]/90 border border-white/8 p-4 space-y-1">
+            <p className="text-xs text-[#AAB4CC] flex items-center gap-1.5">
+              <Coins className="w-3.5 h-3.5 text-[#FBBF24]" />
+              <span>Agent Coins</span>
+            </p>
+            <p className="font-display text-2xl font-bold tabular-nums">{gameState.coins}</p>
+            <p className="text-xs text-[#AAB4CC] tabular-nums">
+              {arcadeDone}/{totalArcade} arcade modes
+            </p>
           </div>
 
           <div className="rounded-2xl bg-[#151C35]/90 border border-white/8 p-4 space-y-1">
             <p className="text-xs text-[#AAB4CC] flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5 text-[#EC4899]" />
-              <span>Streak</span>
-            </p>
-            <p className="font-display text-2xl font-bold tabular-nums">{streakVal} days</p>
-            <p className="text-xs text-[#AAB4CC]">Keep building daily</p>
-          </div>
-
-          <div className="rounded-2xl bg-[#151C35]/90 border border-white/8 p-4 space-y-1">
-            <p className="text-xs text-[#AAB4CC] flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#34D399]" />
-              <span>Badges</span>
+              <span>Lessons &amp; Streak</span>
             </p>
             <p className="font-display text-2xl font-bold tabular-nums">
-              {profile?.earnedBadges.length ?? 2}
+              {completedCount}/{totalLessons}
             </p>
-            <p className="text-xs text-[#AAB4CC]">Unlocked milestones</p>
+            <p className="text-xs text-[#AAB4CC] tabular-nums">{streakVal}d streak</p>
           </div>
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-[#AAB4CC]">
-            <span>Curriculum Mastery</span>
-            <span className="tabular-nums font-semibold text-[#F8FAFC]">{progressPct}%</span>
+            <span>CyberQuest Mission Progress</span>
+            <span className="tabular-nums font-semibold text-[#F8FAFC]">{missionPct}%</span>
           </div>
           <div className="h-2.5 rounded-full bg-[#080B1A] overflow-hidden">
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#22D3EE] transition-all duration-500"
-              style={{ width: `${Math.max(4, progressPct)}%` }}
+              style={{ width: `${Math.max(4, missionPct)}%` }}
             />
           </div>
         </div>
@@ -414,18 +494,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
       <section className="rounded-3xl bg-gradient-to-br from-[#151C35]/95 to-[#10162B]/95 border border-[#8B5CF6]/25 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
           <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">
-            Curiosity turns learners into builders.
+            Stay sharp online. Defend your digital world.
           </h2>
           <p className="text-sm text-[#AAB4CC] leading-relaxed">
-            You do not need to memorize everything at once. Practice a little each day, debug bravely, learn from mistakes in Test Scores, and share your growth on the leaderboard when you are ready.
+            Every mission teaches one real skill — spotting phishing scams, locking down accounts, checking links, and protecting your privacy. Rank up from Rookie Agent to Cyber Legend.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
           <button
-            onClick={() => onNavigate('battle')}
+            onClick={() => onNavigate('missions')}
             className="h-11 px-5 rounded-xl bg-[#22D3EE] text-[#080B1A] font-bold text-sm hover:bg-[#38BDF8] transition-colors cursor-pointer whitespace-nowrap"
           >
-            Enter Code Battle
+            Play Missions
           </button>
           <button
             onClick={() => onNavigate('leaderboard')}
@@ -439,21 +519,21 @@ export const HomeView: React.FC<HomeViewProps> = ({ auraMode, onNavigate, onStar
       {/* Compact App Footer */}
       <footer className="border-t border-white/8 pt-6 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#AAB4CC]">
         <div className="space-y-1">
-          <p className="font-display font-bold text-[#F8FAFC]">Neon Nest 2.0</p>
-          <p>Interactive coding, cybersecurity &amp; cyberpunk learning app.</p>
+          <p className="font-display font-bold text-[#F8FAFC]">Neon Nest × CyberQuest × Cyber Arcade</p>
+          <p>Cybersecurity learning hub for Senior High School students. Practice with pretend passwords only.</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button onClick={() => onNavigate('missions')} className="hover:text-white cursor-pointer">
+            Missions
+          </button>
+          <button onClick={() => onNavigate('arcade')} className="hover:text-white cursor-pointer">
+            Cyber Arcade
+          </button>
+          <button onClick={() => onNavigate('shop')} className="hover:text-white cursor-pointer">
+            Gear Shop
+          </button>
           <button onClick={() => onNavigate('story')} className="hover:text-white cursor-pointer">
             Neon Story
-          </button>
-          <button onClick={() => onNavigate('learn')} className="hover:text-white cursor-pointer">
-            Learn
-          </button>
-          <button onClick={() => onNavigate('lab')} className="hover:text-white cursor-pointer">
-            Coding Lab
-          </button>
-          <button onClick={() => onNavigate('scores')} className="hover:text-white cursor-pointer">
-            Test Scores
           </button>
           <button onClick={() => onNavigate('profile')} className="hover:text-white cursor-pointer">
             Privacy &amp; Settings
